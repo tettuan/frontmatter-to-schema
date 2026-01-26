@@ -158,3 +158,4 @@ cov_profile/
 examples/**/output.json
 examples/**/*output*.json
 
+.ci-local/
