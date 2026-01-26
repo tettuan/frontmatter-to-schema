@@ -108,9 +108,9 @@ Deno.test("ArrayAggregationStrategy - combine multiple sources", () => {
   assertEquals(result.isOk(), true);
   const data = result.unwrap();
   assertEquals(Array.isArray(data.documents), true);
-  assertEquals((data.documents as any[]).length, 2);
-  assertEquals((data.documents as any[])[0].title, "Doc1");
-  assertEquals((data.documents as any[])[1].title, "Doc2");
+  assertEquals((data.documents as Record<string, unknown>[]).length, 2);
+  assertEquals((data.documents as Record<string, unknown>[])[0].title, "Doc1");
+  assertEquals((data.documents as Record<string, unknown>[])[1].title, "Doc2");
   assertEquals(data.totalDocuments, 2);
 });
 
@@ -123,8 +123,11 @@ Deno.test("ArrayAggregationStrategy - combine single source", () => {
   assertEquals(result.isOk(), true);
   const data = result.unwrap();
   assertEquals(Array.isArray(data.documents), true);
-  assertEquals((data.documents as any[]).length, 1);
-  assertEquals((data.documents as any[])[0].title, "Single Doc");
+  assertEquals((data.documents as Record<string, unknown>[]).length, 1);
+  assertEquals(
+    (data.documents as Record<string, unknown>[])[0].title,
+    "Single Doc",
+  );
 });
 
 Deno.test("ArrayAggregationStrategy - custom array key", () => {
@@ -148,8 +151,14 @@ Deno.test("ArrayAggregationStrategy - include metadata", () => {
   assertEquals(result.isOk(), true);
   const data = result.unwrap();
   assertEquals(typeof data.aggregationMetadata, "object");
-  assertEquals((data.aggregationMetadata as any).strategy, "array");
-  assertEquals((data.aggregationMetadata as any).sourceCount, 1);
+  assertEquals(
+    (data.aggregationMetadata as Record<string, unknown>).strategy,
+    "array",
+  );
+  assertEquals(
+    (data.aggregationMetadata as Record<string, unknown>).sourceCount,
+    1,
+  );
 });
 
 Deno.test("ArrayAggregationStrategy - exclude metadata", () => {
@@ -269,8 +278,8 @@ Deno.test("MergeAggregationStrategy - merge with array-combine", () => {
   assertEquals(result.isOk(), true);
   const data = result.unwrap();
   assertEquals(Array.isArray(data.title), true);
-  assertEquals((data.title as any[]).includes("First"), true);
-  assertEquals((data.title as any[]).includes("Second"), true);
+  assertEquals((data.title as unknown[]).includes("First"), true);
+  assertEquals((data.title as unknown[]).includes("Second"), true);
   assertEquals(data.author, "John");
   assertEquals(data.category, "test");
 });
@@ -308,9 +317,9 @@ Deno.test("MergeAggregationStrategy - preserve arrays", () => {
   assertEquals(result.isOk(), true);
   const data = result.unwrap();
   assertEquals(Array.isArray(data.tags), true);
-  assertEquals((data.tags as any[]).length, 4);
-  assertEquals((data.tags as any[]).includes("tag1"), true);
-  assertEquals((data.tags as any[]).includes("tag4"), true);
+  assertEquals((data.tags as unknown[]).length, 4);
+  assertEquals((data.tags as unknown[]).includes("tag1"), true);
+  assertEquals((data.tags as unknown[]).includes("tag4"), true);
 });
 
 Deno.test("MergeAggregationStrategy - reject empty sources", () => {

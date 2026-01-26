@@ -137,7 +137,8 @@ Deno.test("DirectiveValidationService - process schema with frontmatter-part dir
 
   // Check that directive is removed from processed schema
   const titleProperty =
-    (processingResult.processedSchema.properties as any).title;
+    (processingResult.processedSchema.properties as Record<string, unknown>)
+      .title as Record<string, unknown>;
   assertEquals(titleProperty["x-frontmatter-part"], undefined);
   assertEquals(titleProperty.type, "string");
 });
@@ -308,7 +309,8 @@ Deno.test("DirectiveValidationService - handle x-derived-from with string value"
 
   // Verify that x-derived-from is stored in processed schema for later processing
   const titleProperty =
-    (processingResult.processedSchema.properties as any).title;
+    (processingResult.processedSchema.properties as Record<string, unknown>)
+      .title as Record<string, unknown>;
   assertEquals(titleProperty["x-derived-from"], "original_title");
   assertEquals(titleProperty.type, "string");
 });
@@ -339,7 +341,8 @@ Deno.test("DirectiveValidationService - handle x-derived-from with array value",
 
   // Verify that x-derived-from array is stored in processed schema for later processing
   const tagsProperty =
-    (processingResult.processedSchema.properties as any).tags;
+    (processingResult.processedSchema.properties as Record<string, unknown>)
+      .tags as Record<string, unknown>;
   assertEquals(Array.isArray(tagsProperty["x-derived-from"]), true);
   assertEquals((tagsProperty["x-derived-from"] as string[]).length, 3);
   assertEquals(tagsProperty.type, "array");
@@ -471,11 +474,14 @@ Deno.test("DirectiveValidationService - preserve schema structure", () => {
 
   const properties = processingResult.processedSchema.properties as Record<
     string,
-    any
+    Record<string, unknown>
   >;
   assertEquals(properties.title.type, "string");
   assertEquals(properties.tags.type, "array");
-  assertEquals(properties.tags.items.type, "string");
+  assertEquals(
+    (properties.tags.items as Record<string, unknown>).type,
+    "string",
+  );
 
   // Check that directives are removed
   assertEquals(properties.title["x-frontmatter-part"], undefined);
@@ -511,7 +517,8 @@ Deno.test("DirectiveValidationService - handle x-derived-unique with boolean val
 
   // Verify that x-derived-unique is removed from processed schema (validation-only directive)
   const tagsProperty =
-    (processingResult.processedSchema.properties as any).tags;
+    (processingResult.processedSchema.properties as Record<string, unknown>)
+      .tags as Record<string, unknown>;
   assertEquals(tagsProperty["x-derived-unique"], undefined);
   assertEquals(tagsProperty.type, "array");
 });

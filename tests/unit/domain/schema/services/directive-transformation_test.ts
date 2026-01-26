@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { SchemaDirectiveProcessor } from "../../../../../src/domain/schema/services/schema-directive-processor.ts";
+import { FileSystemPort } from "../../../../../src/infrastructure/ports/file-system-port.ts";
 
 /**
  * Directive Transformation Tests
@@ -39,7 +40,9 @@ class MockFileSystemPort {
 
 Deno.test("x-derived-from - extract simple property from array items", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -73,7 +76,9 @@ Deno.test("x-derived-from - extract simple property from array items", () => {
 
 Deno.test("x-derived-from - extract nested property from array items", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -107,7 +112,9 @@ Deno.test("x-derived-from - extract nested property from array items", () => {
 
 Deno.test("x-derived-from - extract from nested object path", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -141,7 +148,9 @@ Deno.test("x-derived-from - extract from nested object path", () => {
 
 Deno.test("x-derived-from - handle array property values (flatten)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -179,7 +188,9 @@ Deno.test("x-derived-from - handle array property values (flatten)", () => {
 
 Deno.test("x-derived-from - handle missing property (return empty)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -208,7 +219,9 @@ Deno.test("x-derived-from - handle missing property (return empty)", () => {
 
 Deno.test("x-derived-from - handle null and undefined values", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -243,7 +256,9 @@ Deno.test("x-derived-from - handle null and undefined values", () => {
 
 Deno.test("x-derived-from - extract from empty array", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -273,7 +288,9 @@ Deno.test("x-derived-from - extract from empty array", () => {
 
 Deno.test("x-derived-unique - remove duplicate primitive values", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -310,7 +327,9 @@ Deno.test("x-derived-unique - remove duplicate primitive values", () => {
 
 Deno.test("x-derived-unique - preserve order of first occurrence", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -347,7 +366,9 @@ Deno.test("x-derived-unique - preserve order of first occurrence", () => {
 
 Deno.test("x-derived-unique - handle array with no duplicates", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -378,7 +399,9 @@ Deno.test("x-derived-unique - handle array with no duplicates", () => {
 
 Deno.test("x-derived-unique - handle empty array", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -404,7 +427,9 @@ Deno.test("x-derived-unique - handle empty array", () => {
 
 Deno.test("x-derived-unique - handle single item array", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -432,7 +457,9 @@ Deno.test("x-derived-unique - handle single item array", () => {
 
 Deno.test("x-derived-unique - remove duplicates from flattened array values", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -472,7 +499,9 @@ Deno.test("x-derived-unique - remove duplicates from flattened array values", ()
 
 Deno.test("directive combination - x-derived-from + x-derived-unique", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -507,7 +536,9 @@ Deno.test("directive combination - x-derived-from + x-derived-unique", () => {
 
 Deno.test("directive combination - multiple derived properties", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -559,7 +590,9 @@ Deno.test("directive combination - multiple derived properties", () => {
 
 Deno.test("directive combination - nested derived properties", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -616,7 +649,9 @@ Deno.test("directive combination - nested derived properties", () => {
 
 Deno.test("directive combination - derived + schema defaults", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -663,7 +698,9 @@ Deno.test("directive combination - derived + schema defaults", () => {
 
 Deno.test("directive combination - complex real-world scenario", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {

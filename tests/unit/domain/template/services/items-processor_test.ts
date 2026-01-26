@@ -159,7 +159,10 @@ Deno.test("ItemsProcessor - process template with {@items} and x-template-items"
   assertEquals(processing.detectionResult.hasItems, true);
   assertEquals(processing.expansionResult?.expandedItemCount, 2);
 
-  const commands = processing.processedTemplate.getContent().commands as any[];
+  const commands = processing.processedTemplate.getContent().commands as Record<
+    string,
+    unknown
+  >[];
   assertEquals(commands.length, 2);
   assertEquals(commands[0].id, "cmd1");
   assertEquals(commands[1].name, "Second Command");
@@ -234,7 +237,7 @@ Deno.test("ItemsProcessor - handle invalid processing context", async () => {
   const processor = ItemsProcessor.create(detector, expander, loader);
 
   const context = {
-    containerTemplate: null as any,
+    containerTemplate: null as unknown as Template,
     arrayData: [],
     globalVariables: {},
   };
@@ -257,7 +260,7 @@ Deno.test("ItemsProcessor - handle non-array data", async () => {
 
   const context = {
     containerTemplate,
-    arrayData: "not an array" as any,
+    arrayData: "not an array" as unknown as unknown[],
     globalVariables: {},
   };
 
@@ -343,10 +346,13 @@ Deno.test("ItemsProcessor - handle complex nested {@items} processing", async ()
   const processing = result.unwrap();
   assertEquals(processing.wasExpanded, true);
 
-  const sections = processing.processedTemplate.getContent().sections as any;
-  assertEquals(sections.metadata.count, 3);
+  const sections = processing.processedTemplate.getContent().sections as Record<
+    string,
+    unknown
+  >;
+  assertEquals((sections.metadata as Record<string, unknown>).count, 3);
 
-  const commands = sections.commands as any[];
+  const commands = sections.commands as Record<string, unknown>[];
   assertEquals(commands.length, 2);
   assertEquals(commands[0].cmd, "ls");
   assertEquals(commands[0].index, 0); // json-template preserves number type
@@ -387,7 +393,7 @@ Deno.test("ItemsProcessor - handle empty array data", async () => {
   assertEquals(processing.wasExpanded, true);
   assertEquals(processing.expansionResult?.expandedItemCount, 0);
 
-  const items = processing.processedTemplate.getContent().items as any[];
+  const items = processing.processedTemplate.getContent().items as unknown[];
   assertEquals(Array.isArray(items), true);
   assertEquals(items.length, 0);
 });

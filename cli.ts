@@ -2,7 +2,7 @@
 
 import { CLI } from "./src/presentation/cli/index.ts";
 
-async function main() {
+async function main(): Promise<void> {
   const cliResult = CLI.create();
   if (!cliResult.ok || !cliResult.data) {
     const errorMessage = cliResult.error?.message || "Failed to initialize CLI";

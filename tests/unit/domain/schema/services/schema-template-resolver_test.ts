@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import { SchemaTemplateResolver } from "../../../../../src/domain/schema/services/schema-template-resolver.ts";
 import {
   Schema,
+  SchemaData,
   SchemaId,
 } from "../../../../../src/domain/schema/entities/schema.ts";
 import { SchemaPath } from "../../../../../src/domain/schema/value-objects/schema-path.ts";
@@ -100,7 +101,7 @@ Deno.test("SchemaTemplateResolver - resolveTemplateContext fails with invalid x-
     type: "object",
     [DIRECTIVE_NAMES.TEMPLATE]: 123 as unknown, // Invalid: not a string
     properties: {},
-  } as any;
+  } as SchemaData;
 
   const resolvedSchema = schema.markAsResolved(schemaData);
 

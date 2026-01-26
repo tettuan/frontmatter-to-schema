@@ -20,7 +20,7 @@ const invalidSchemaWithJMESPathFilter: SchemaData = {
     items: {
       type: "array",
       items: { type: "object" },
-      "x-jmespath-filter": 123 as any, // Should be string
+      "x-jmespath-filter": 123 as unknown as string, // Should be string
     },
   },
 };
@@ -151,7 +151,7 @@ Deno.test("x-jmespath-filter - validate rejects boolean value", () => {
       items: {
         type: "array",
         items: { type: "object" },
-        "x-jmespath-filter": true as any, // Invalid boolean
+        "x-jmespath-filter": true as unknown as string, // Invalid boolean
       },
     },
   };
@@ -180,7 +180,7 @@ Deno.test("x-jmespath-filter - directive processed and extracted", () => {
 
   // Check that directive is removed from processed schema after processing
   const filteredItemsProperty = processingResult.processedSchema.properties
-    ?.filteredItems as any;
+    ?.filteredItems as Record<string, unknown>;
   assertEquals(filteredItemsProperty["x-jmespath-filter"], undefined);
 });
 

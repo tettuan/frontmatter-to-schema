@@ -285,13 +285,16 @@ Deno.test("Template - comprehensive items context with complex data", () => {
   assertEquals(context.containerTemplate, template);
   assertEquals(context.arrayData.length, 2);
   assertEquals(context.globalVariables.environment, "production");
-  assertEquals((context.globalVariables.features as any).caching, true);
+  assertEquals(
+    (context.globalVariables.features as Record<string, unknown>).caching,
+    true,
+  );
 
   // Verify array data structure is preserved
-  const firstItem = context.arrayData[0] as any;
+  const firstItem = context.arrayData[0] as Record<string, unknown>;
   assertEquals(firstItem.command, "build");
   assertEquals(Array.isArray(firstItem.args), true);
-  assertEquals(firstItem.metadata.type, "build");
+  assertEquals((firstItem.metadata as Record<string, unknown>).type, "build");
 });
 
 Deno.test("Template - error handling in items detection", () => {

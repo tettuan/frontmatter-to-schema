@@ -15,7 +15,7 @@ import { FrontmatterData } from "../../../../../src/domain/frontmatter/value-obj
 
 // Mock ConfigurationManager for testing
 class MockConfigurationManager implements ConfigurationManager {
-  private settings: Map<string, any> = new Map();
+  private settings: Map<string, unknown> = new Map();
   private shouldError = false;
 
   setBoolean(key: string, value: boolean): void {
@@ -145,7 +145,7 @@ Deno.test("DocumentAggregationService - transformDocuments with multiple documen
   assertEquals(result.isOk(), true);
   const transformed = result.unwrap();
   assertEquals(Array.isArray(transformed.documents), true);
-  assertEquals((transformed.documents as any[]).length, 3);
+  assertEquals((transformed.documents as unknown[]).length, 3);
   // Note: totalDocuments is no longer hardcoded, it's part of metadata
   assertEquals(typeof transformed.processedAt, "string");
 });
@@ -164,7 +164,7 @@ Deno.test("DocumentAggregationService - transformDocuments with items expansion 
   assertEquals(result.isOk(), true);
   const transformed = result.unwrap();
   assertEquals(Array.isArray(transformed.items), true);
-  assertEquals((transformed.items as any[]).length, 2);
+  assertEquals((transformed.items as unknown[]).length, 2);
 });
 
 Deno.test("DocumentAggregationService - transformDocuments with template containing @items pattern", () => {
@@ -181,7 +181,7 @@ Deno.test("DocumentAggregationService - transformDocuments with template contain
   assertEquals(result.isOk(), true);
   const transformed = result.unwrap();
   assertEquals(Array.isArray(transformed.items), true);
-  assertEquals((transformed.items as any[]).length, 2);
+  assertEquals((transformed.items as unknown[]).length, 2);
 });
 
 Deno.test("DocumentAggregationService - transformDocuments with template containing {{items}} pattern", () => {
@@ -258,7 +258,7 @@ Deno.test("DocumentAggregationService - transformDocuments with documents withou
   assertEquals(result.isOk(), true);
   const transformed = result.unwrap();
   assertEquals(Array.isArray(transformed.documents), true);
-  assertEquals((transformed.documents as any[]).length, 1); // only one with frontmatter
+  assertEquals((transformed.documents as unknown[]).length, 1); // only one with frontmatter
 });
 
 Deno.test("DocumentAggregationService - transformDocuments with invalid input types", () => {
@@ -266,7 +266,7 @@ Deno.test("DocumentAggregationService - transformDocuments with invalid input ty
 
   // Test with non-array documents
   const nonArrayResult = service.transformDocuments(
-    "invalid" as any,
+    "invalid" as unknown as MarkdownDocument[],
     null,
     undefined,
   );
@@ -308,7 +308,8 @@ Deno.test("DocumentAggregationService - transformDocuments with template JSON se
   const schema = createMockSchema("items");
 
   // Create object with circular reference that can't be JSON.stringify'd
-  const circularTemplate: any = { data: "test" };
+  // deno-lint-ignore no-explicit-any
+  const circularTemplate: Record<string, unknown> = { data: "test" } as any;
   circularTemplate.self = circularTemplate;
 
   const result = service.transformDocuments(
@@ -337,7 +338,7 @@ Deno.test("DocumentAggregationService - comprehensive error scenarios", () => {
 
   for (const test of tests) {
     const result = service.transformDocuments(
-      test.docs as any,
+      test.docs as unknown as MarkdownDocument[],
       null,
       undefined,
     );
@@ -379,7 +380,7 @@ Deno.test("DocumentAggregationService - edge cases", () => {
   );
   assertEquals(multipleResult.isOk(), true); // Should work, create aggregate structure
   const multipleTransformed = multipleResult.unwrap();
-  assertEquals((multipleTransformed.documents as any[]).length, 0); // no frontmatter data
+  assertEquals((multipleTransformed.documents as unknown[]).length, 0); // no frontmatter data
 });
 
 Deno.test("DocumentAggregationService - totality principle compliance", () => {
@@ -398,8 +399,18 @@ Deno.test("DocumentAggregationService - totality principle compliance", () => {
         undefined,
       ),
     () => service.transformDocuments([], null, undefined),
-    () => service.transformDocuments("invalid" as any, null, undefined),
-    () => service.transformDocuments(null as any, null, undefined),
+    () =>
+      service.transformDocuments(
+        "invalid" as unknown as MarkdownDocument[],
+        null,
+        undefined,
+      ),
+    () =>
+      service.transformDocuments(
+        null as unknown as MarkdownDocument[],
+        null,
+        undefined,
+      ),
     () =>
       service.transformDocuments(validDocuments, null, {
         includeMetadata: true,
@@ -479,7 +490,7 @@ Deno.test("DocumentAggregationService - complex aggregation scenario", () => {
 
   // Should have documents array from schema
   assertEquals(Array.isArray(transformed.documents), true);
-  assertEquals((transformed.documents as any[]).length, 4);
+  assertEquals((transformed.documents as unknown[]).length, 4);
 
   // Should have metadata
   assertEquals(typeof transformed.processedAt, "string");
@@ -489,7 +500,7 @@ Deno.test("DocumentAggregationService - complex aggregation scenario", () => {
   assertEquals(transformed.buildId, "build-123");
 
   // Verify document data structure
-  const docs = transformed.documents as any[];
+  const docs = transformed.documents as Record<string, unknown>[];
   assertEquals(docs[0].title, "Button Component");
   assertEquals(docs[0].category, "ui");
   assertEquals(docs[2].audience, "developers");
@@ -536,9 +547,9 @@ Deno.test("DocumentAggregationService - property name mapping with schema x-fron
 
   // Should use schema property name "req" instead of hardcoded "items" or "documents"
   assertEquals(Array.isArray(transformed.req), true);
-  assertEquals((transformed.req as any[]).length, 2);
-  assertEquals((transformed.req as any[])[0].id, "REQ-001");
-  assertEquals((transformed.req as any[])[1].id, "REQ-002");
+  assertEquals((transformed.req as Record<string, unknown>[]).length, 2);
+  assertEquals((transformed.req as Record<string, unknown>[])[0].id, "REQ-001");
+  assertEquals((transformed.req as Record<string, unknown>[])[1].id, "REQ-002");
 
   // Should NOT have hardcoded "documents" property (schema-driven)
   assertEquals(transformed.documents, undefined);
@@ -602,14 +613,29 @@ Deno.test("DocumentAggregationService - nested x-frontmatter-part in schema", ()
 
   // Should create nested structure with tools.commands
   assertEquals(typeof transformed.tools, "object");
-  assertEquals(Array.isArray((transformed.tools as any).commands), true);
-  assertEquals(((transformed.tools as any).commands as any[]).length, 2);
   assertEquals(
-    ((transformed.tools as any).commands as any[])[0].c1,
+    Array.isArray((transformed.tools as Record<string, unknown>).commands),
+    true,
+  );
+  assertEquals(
+    ((transformed.tools as Record<string, unknown>).commands as Record<
+      string,
+      unknown
+    >[]).length,
+    2,
+  );
+  assertEquals(
+    ((transformed.tools as Record<string, unknown>).commands as Record<
+      string,
+      unknown
+    >[])[0].c1,
     "analyze",
   );
   assertEquals(
-    ((transformed.tools as any).commands as any[])[1].c1,
+    ((transformed.tools as Record<string, unknown>).commands as Record<
+      string,
+      unknown
+    >[])[1].c1,
     "review",
   );
 });
@@ -661,14 +687,24 @@ Deno.test("DocumentAggregationService - deeply nested x-frontmatter-part", () =>
 
   // Should create deeply nested structure
   assertEquals(typeof transformed.a, "object");
-  assertEquals(typeof (transformed.a as any).b, "object");
-  assertEquals(typeof ((transformed.a as any).b as any).c, "object");
+  assertEquals(typeof (transformed.a as Record<string, unknown>).b, "object");
   assertEquals(
-    Array.isArray((((transformed.a as any).b as any).c as any).items),
+    typeof ((transformed.a as Record<string, unknown>).b as Record<
+      string,
+      unknown
+    >).c,
+    "object",
+  );
+  assertEquals(
+    Array.isArray(
+      (((transformed.a as Record<string, unknown>).b as Record<string, unknown>)
+        .c as Record<string, unknown>).items,
+    ),
     true,
   );
   assertEquals(
-    ((((transformed.a as any).b as any).c as any).items as any[])[0].id,
+    ((((transformed.a as Record<string, unknown>).b as Record<string, unknown>)
+      .c as Record<string, unknown>).items as Record<string, unknown>[])[0].id,
     "ITEM-001",
   );
 });

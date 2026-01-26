@@ -83,7 +83,7 @@ Deno.test("ItemsExpander - expand simple {@items} with array data", async () => 
   assertEquals(expandedContent.title, "Commands List");
   assertEquals(expandedContent.footer, "End of list");
 
-  const commands = expandedContent.commands as any[];
+  const commands = expandedContent.commands as Record<string, unknown>[];
   assertEquals(Array.isArray(commands), true);
   assertEquals(commands.length, 2);
   assertEquals(commands[0].id, "cmd1");
@@ -120,7 +120,7 @@ Deno.test("ItemsExpander - expand with array context variables", async () => {
   assertEquals(result.isOk(), true);
   const expansion = result.unwrap();
 
-  const items = expansion.expandedContent.items as any[];
+  const items = expansion.expandedContent.items as Record<string, unknown>[];
   assertEquals(items.length, 3);
 
   // Check first item (json-template preserves types)
@@ -172,7 +172,7 @@ Deno.test("ItemsExpander - expand with object array data", async () => {
   assertEquals(result.isOk(), true);
   const expansion = result.unwrap();
 
-  const users = expansion.expandedContent.users as any[];
+  const users = expansion.expandedContent.users as Record<string, unknown>[];
   assertEquals(users.length, 2);
 
   assertEquals(users[0].userName, "John");
@@ -222,10 +222,10 @@ Deno.test("ItemsExpander - expand with nested {@items} patterns", async () => {
   const expandedContent = expansion.expandedContent;
   assertEquals(expandedContent.metadata, { count: 3 });
 
-  const section = expandedContent.section as any;
+  const section = expandedContent.section as Record<string, unknown>;
   assertEquals(section.title, "Commands");
 
-  const content = section.content as any[];
+  const content = section.content as Record<string, unknown>[];
   assertEquals(content.length, 2);
   assertEquals(content[0].command, "ls");
   assertEquals(content[1].command, "cd");
@@ -314,7 +314,7 @@ Deno.test("ItemsExpander - handle empty array data", async () => {
   const expansion = result.unwrap();
   assertEquals(expansion.expandedItemCount, 0);
 
-  const items = expansion.expandedContent.items as any[];
+  const items = expansion.expandedContent.items as Record<string, unknown>[];
   assertEquals(Array.isArray(items), true);
   assertEquals(items.length, 0);
 });
@@ -331,7 +331,7 @@ Deno.test("ItemsExpander - handle invalid array data", async () => {
   });
 
   const context = {
-    arrayData: "not an array" as any,
+    arrayData: "not an array" as unknown as unknown[],
     itemsTemplate,
     containerTemplate,
     globalVariables: {},
@@ -377,7 +377,7 @@ Deno.test("ItemsExpander - handle missing items template", async () => {
 
   const context = {
     arrayData: ["test"],
-    itemsTemplate: null as any,
+    itemsTemplate: null as unknown as Template,
     containerTemplate,
     globalVariables: {},
   };
@@ -427,7 +427,10 @@ Deno.test("ItemsExpander - handle complex nested object data", async () => {
   assertEquals(result.isOk(), true);
   const expansion = result.unwrap();
 
-  const configurations = expansion.expandedContent.configurations as any[];
+  const configurations = expansion.expandedContent.configurations as Record<
+    string,
+    unknown
+  >[];
   assertEquals(configurations.length, 2);
 
   assertEquals(configurations[0].service, "web");
