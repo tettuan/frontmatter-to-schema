@@ -143,12 +143,12 @@ git pull origin develop
 
 ## Quick Reference Commands
 
-| Action | Command |
-|--------|---------|
-| Check current version | `grep '"version"' deno.json` |
-| List recent tags | `git tag -l --sort=-v:refname \| head -5` |
-| View PR status | `gh pr status` |
-| List open PRs | `gh pr list` |
+| Action                | Command                                   |
+| --------------------- | ----------------------------------------- |
+| Check current version | `grep '"version"' deno.json`              |
+| List recent tags      | `git tag -l --sort=-v:refname \| head -5` |
+| View PR status        | `gh pr status`                            |
+| List open PRs         | `gh pr list`                              |
 
 ## Rollback Procedure
 
