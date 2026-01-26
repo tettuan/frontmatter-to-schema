@@ -42,6 +42,17 @@
     ],
     "rules": {
       "tags": ["recommended"],
+      "include": [
+        "eqeqeq",
+        "default-param-last",
+        "guard-for-in",
+        "no-eval",
+        "no-throw-literal",
+        "no-self-compare",
+        "no-useless-rename",
+        "no-sparse-arrays",
+        "no-const-assign"
+      ],
       "exclude": ["no-explicit-any"]
     }
   },

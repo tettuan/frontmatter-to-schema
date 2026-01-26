@@ -136,7 +136,7 @@ export class OutputRenderingService {
     template: Template,
     data: Record<string, unknown>,
     format: OutputFormat = "json",
-    schema?: Record<string, unknown>,
+    schema: Record<string, unknown> | undefined = undefined,
   ): Result<string, TemplateError> {
     const config = this.createDefaultConfig(format);
     const context: RenderingContext = { template, data, config, schema };
