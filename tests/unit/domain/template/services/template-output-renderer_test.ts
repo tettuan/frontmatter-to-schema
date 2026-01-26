@@ -1,9 +1,13 @@
 import { assertEquals, assertExists } from "@std/assert";
 import { TemplateOutputRenderer } from "../../../../../src/domain/template/services/template-output-renderer.ts";
-import { OutputFormat } from "../../../../../src/domain/template/services/output-rendering-service.ts";
+import {
+  OutputFormat,
+  OutputRenderingService,
+} from "../../../../../src/domain/template/services/output-rendering-service.ts";
 import { ProcessingError } from "../../../../../src/domain/shared/types/errors.ts";
 import { Template } from "../../../../../src/domain/template/entities/template.ts";
 import { TemplatePath } from "../../../../../src/domain/template/value-objects/template-path.ts";
+import { FileSystemPort } from "../../../../../src/infrastructure/ports/file-system-port.ts";
 
 // Mock OutputRenderingService for testing
 class MockOutputRenderingService {
@@ -24,7 +28,7 @@ class MockOutputRenderingService {
   }
 
   renderSimple(
-    _template: any,
+    _template: Template,
     _data: Record<string, unknown>,
     _format: OutputFormat,
   ) {
@@ -94,8 +98,8 @@ Deno.test("TemplateOutputRenderer - create with valid dependencies", () => {
   const mockFileSystem = new MockFileSystemPort();
 
   const result = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   );
 
   assertEquals(result.isOk(), true);
@@ -106,8 +110,8 @@ Deno.test("TemplateOutputRenderer - create fails with null OutputRenderingServic
   const mockFileSystem = new MockFileSystemPort();
 
   const result = TemplateOutputRenderer.create(
-    null as any,
-    mockFileSystem as any,
+    null as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   );
 
   assertEquals(result.isError(), true);
@@ -124,8 +128,8 @@ Deno.test("TemplateOutputRenderer - create fails with null FileSystemPort", () =
   const mockOutputRenderer = new MockOutputRenderingService();
 
   const result = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    null as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    null as unknown as FileSystemPort,
   );
 
   assertEquals(result.isError(), true);
@@ -142,8 +146,8 @@ Deno.test("TemplateOutputRenderer - renderOutput with valid template object", as
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}", content: "{{content}}" };
@@ -168,8 +172,8 @@ Deno.test("TemplateOutputRenderer - renderOutput with Template entity", async ()
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   // Create a proper Template entity
@@ -199,8 +203,8 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with invalid data type", 
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -208,7 +212,7 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with invalid data type", 
 
   const result = await renderer.renderOutput(
     template,
-    "invalid data" as any,
+    "invalid data" as unknown as Record<string, unknown>,
     "json",
     outputPath,
   );
@@ -223,8 +227,8 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with invalid output path"
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -242,8 +246,8 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with invalid template typ
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const data = { title: "Test" };
@@ -266,8 +270,8 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with rendering error", as
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   mockOutputRenderer.setShouldError(true, "Template compilation failed");
@@ -294,8 +298,8 @@ Deno.test("TemplateOutputRenderer - renderOutput fails with file write error", a
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   mockFileSystem.setShouldError(true, "PERMISSION_DENIED");
@@ -321,8 +325,8 @@ Deno.test("TemplateOutputRenderer - renderOutput with different formats", async 
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -348,8 +352,8 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig with valid inputs", 
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -371,8 +375,8 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with missing t
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const data = { title: "Test" };
@@ -395,8 +399,8 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid d
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -405,7 +409,7 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid d
 
   const result = renderer.validateRenderingConfig(
     template,
-    "invalid" as any,
+    "invalid" as unknown as Record<string, unknown>,
     format,
     outputPath,
   );
@@ -419,8 +423,8 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid f
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -430,7 +434,7 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid f
   const result = renderer.validateRenderingConfig(
     template,
     data,
-    "invalid" as any,
+    "invalid" as unknown as OutputFormat,
     outputPath,
   );
 
@@ -447,8 +451,8 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid o
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = { title: "{{title}}" };
@@ -462,7 +466,7 @@ Deno.test("TemplateOutputRenderer - validateRenderingConfig fails with invalid o
       template,
       data,
       format,
-      invalidPath as any,
+      invalidPath as unknown as string,
     );
 
     assertEquals(
@@ -481,21 +485,21 @@ Deno.test("TemplateOutputRenderer - comprehensive error handling", async () => {
 
   // Test renderer creation with undefined dependencies
   const undefinedOutputResult = TemplateOutputRenderer.create(
-    undefined as any,
-    mockFileSystem as any,
+    undefined as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   );
   assertEquals(undefinedOutputResult.isError(), true);
 
   const undefinedFileSystemResult = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    undefined as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    undefined as unknown as FileSystemPort,
   );
   assertEquals(undefinedFileSystemResult.isError(), true);
 
   // Test with valid renderer
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   // Test renderOutput with various invalid inputs
@@ -540,9 +544,9 @@ Deno.test("TemplateOutputRenderer - comprehensive error handling", async () => {
   for (const test of tests) {
     const result = await renderer.renderOutput(
       test.template,
-      test.data as any,
+      test.data as unknown as Record<string, unknown>,
       test.format as OutputFormat,
-      test.path as any,
+      test.path as unknown as string,
     );
     assertEquals(result.isError(), true, `Should fail for ${test.desc}`);
   }
@@ -552,8 +556,8 @@ Deno.test("TemplateOutputRenderer - totality principle compliance", async () => 
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   // All methods should return Result types, never throw exceptions
@@ -569,7 +573,7 @@ Deno.test("TemplateOutputRenderer - totality principle compliance", async () => 
     () =>
       renderer.renderOutput(
         { test: "template" },
-        "invalid" as any,
+        "invalid" as unknown as Record<string, unknown>,
         "json",
         "/test",
       ),
@@ -590,7 +594,7 @@ Deno.test("TemplateOutputRenderer - totality principle compliance", async () => 
     () =>
       renderer.validateRenderingConfig(
         { test: "template" },
-        "invalid" as any,
+        "invalid" as unknown as Record<string, unknown>,
         "json",
         "/test",
       ),
@@ -613,8 +617,8 @@ Deno.test("TemplateOutputRenderer - complex rendering scenario", async () => {
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   const template = {
@@ -686,8 +690,8 @@ Deno.test("TemplateOutputRenderer - edge cases and error recovery", async () => 
   const mockOutputRenderer = new MockOutputRenderingService();
   const mockFileSystem = new MockFileSystemPort();
   const renderer = TemplateOutputRenderer.create(
-    mockOutputRenderer as any,
-    mockFileSystem as any,
+    mockOutputRenderer as unknown as OutputRenderingService,
+    mockFileSystem as unknown as FileSystemPort,
   ).unwrap();
 
   // Empty template object

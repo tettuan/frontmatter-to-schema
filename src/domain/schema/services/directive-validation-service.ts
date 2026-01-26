@@ -565,9 +565,10 @@ export class DirectiveValidationService {
     error: SchemaError,
   ): DirectiveValidationError {
     // Extract directive name from error context or message
-    const directive = (error.context as any)?.directive || "unknown";
-    const value = (error.context as any)?.value;
-    const expected = (error.context as any)?.expected || "valid value";
+    const ctx = error.context as Record<string, unknown> | undefined;
+    const directive = (ctx?.directive as string) || "unknown";
+    const value = ctx?.value;
+    const expected = (ctx?.expected as string) || "valid value";
 
     return {
       kind: "InvalidDirectiveValue",

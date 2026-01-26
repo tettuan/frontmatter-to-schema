@@ -46,7 +46,7 @@ Deno.test("AggregationId - reject too short string", () => {
 });
 
 Deno.test("AggregationId - reject null input", () => {
-  const result = AggregationId.create(null as any);
+  const result = AggregationId.create(null as unknown as string);
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -55,7 +55,7 @@ Deno.test("AggregationId - reject null input", () => {
 });
 
 Deno.test("AggregationId - reject undefined input", () => {
-  const result = AggregationId.create(undefined as any);
+  const result = AggregationId.create(undefined as unknown as string);
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();

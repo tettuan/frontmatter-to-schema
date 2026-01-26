@@ -1,6 +1,7 @@
 import { assertEquals, assertExists } from "@std/assert";
 import { FrontmatterParsingService } from "../../../../../src/domain/frontmatter/services/frontmatter-parsing-service.ts";
 import { ProcessingError } from "../../../../../src/domain/shared/types/errors.ts";
+import { FileSystemPort } from "../../../../../src/infrastructure/ports/file-system-port.ts";
 
 // Mock FileSystemPort for testing
 class MockFileSystemPort {
@@ -74,14 +75,18 @@ class MockFileSystemPort {
 
 Deno.test("FrontmatterParsingService - create with valid FileSystemPort", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const result = FrontmatterParsingService.create(mockFileSystem as any);
+  const result = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  );
 
   assertEquals(result.isOk(), true);
   assertExists(result.unwrap());
 });
 
 Deno.test("FrontmatterParsingService - create fails with null FileSystemPort", () => {
-  const result = FrontmatterParsingService.create(null as any);
+  const result = FrontmatterParsingService.create(
+    null as unknown as FileSystemPort,
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -95,7 +100,9 @@ Deno.test("FrontmatterParsingService - create fails with null FileSystemPort", (
 
 Deno.test("FrontmatterParsingService - parseFrontmatter with valid YAML frontmatter", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const content = `---
@@ -122,7 +129,9 @@ This is the main content of the document.`;
 
 Deno.test("FrontmatterParsingService - parseFrontmatter with no frontmatter", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const content = `# Test Content
@@ -139,7 +148,9 @@ This is content without frontmatter.`;
 
 Deno.test("FrontmatterParsingService - parseFrontmatter with quoted values", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const content = `---
@@ -162,10 +173,12 @@ Content here.`;
 
 Deno.test("FrontmatterParsingService - parseFrontmatter fails with non-string input", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
-  const result = service.parseFrontmatter(123 as any);
+  const result = service.parseFrontmatter(123 as unknown as string);
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -179,7 +192,9 @@ Deno.test("FrontmatterParsingService - parseFrontmatter fails with non-string in
 
 Deno.test("FrontmatterParsingService - loadMarkdownDocument with valid file", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const filePath = "/test/document.md";
@@ -201,7 +216,9 @@ title: Test Document
 
 Deno.test("FrontmatterParsingService - loadMarkdownDocument with file read error", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   mockFileSystem.setShouldError(true, "PERMISSION_DENIED");
@@ -217,7 +234,9 @@ Deno.test("FrontmatterParsingService - loadMarkdownDocument with file read error
 
 Deno.test("FrontmatterParsingService - loadMarkdownDocument with invalid file path", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const result = await service.loadMarkdownDocument("");
@@ -230,7 +249,9 @@ Deno.test("FrontmatterParsingService - loadMarkdownDocument with invalid file pa
 
 Deno.test("FrontmatterParsingService - loadMarkdownDocument without frontmatter", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const filePath = "/test/plain.md";
@@ -250,7 +271,9 @@ This document has no frontmatter.`;
 
 Deno.test("FrontmatterParsingService - loadMarkdownDocument with malformed frontmatter data", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const filePath = "/test/malformed.md";
@@ -273,7 +296,9 @@ Content`;
 
 Deno.test("FrontmatterParsingService - parseFrontmatter edge cases", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // Empty frontmatter
@@ -308,27 +333,35 @@ Deno.test("FrontmatterParsingService - comprehensive error handling", () => {
   const mockFileSystem = new MockFileSystemPort();
 
   // Test service creation with undefined
-  const undefinedResult = FrontmatterParsingService.create(undefined as any);
+  const undefinedResult = FrontmatterParsingService.create(
+    undefined as unknown as FileSystemPort,
+  );
   assertEquals(undefinedResult.isError(), true);
 
   // Test with valid service
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // Test parseFrontmatter with various invalid inputs
-  const nullResult = service.parseFrontmatter(null as any);
+  const nullResult = service.parseFrontmatter(null as unknown as string);
   assertEquals(nullResult.isError(), true);
 
-  const undefinedContentResult = service.parseFrontmatter(undefined as any);
+  const undefinedContentResult = service.parseFrontmatter(
+    undefined as unknown as string,
+  );
   assertEquals(undefinedContentResult.isError(), true);
 
-  const objectResult = service.parseFrontmatter({} as any);
+  const objectResult = service.parseFrontmatter({} as unknown as string);
   assertEquals(objectResult.isError(), true);
 });
 
 Deno.test("FrontmatterParsingService - totality principle compliance", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const service = FrontmatterParsingService.create(mockFileSystem as any)
+  const service = FrontmatterParsingService.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // All methods should return Result types, never throw exceptions

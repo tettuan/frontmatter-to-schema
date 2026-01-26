@@ -11,6 +11,7 @@ import {
   ArrayAggregationStrategy,
   MergeAggregationStrategy,
   SingleSourceStrategy,
+  StrategyConfiguration,
 } from "./aggregation-strategy.ts";
 
 /**
@@ -239,7 +240,9 @@ export class AggregationService {
   /**
    * Gets configuration for a specific strategy.
    */
-  getStrategyConfiguration(name: string): Result<any, AggregationError> {
+  getStrategyConfiguration(
+    name: string,
+  ): Result<StrategyConfiguration, AggregationError> {
     const strategy = this.strategies.get(name);
     if (!strategy) {
       return Result.error(

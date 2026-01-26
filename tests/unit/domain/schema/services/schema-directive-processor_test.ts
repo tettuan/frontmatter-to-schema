@@ -1,6 +1,8 @@
 import { assertEquals, assertExists } from "@std/assert";
 import { SchemaDirectiveProcessor } from "../../../../../src/domain/schema/services/schema-directive-processor.ts";
 import { ProcessingError } from "../../../../../src/domain/shared/types/errors.ts";
+import { FileSystemPort } from "../../../../../src/infrastructure/ports/file-system-port.ts";
+import { SchemaData } from "../../../../../src/domain/schema/entities/schema.ts";
 
 // Mock FileSystemPort for testing
 class MockFileSystemPort {
@@ -62,14 +64,18 @@ class MockFileSystemPort {
 
 Deno.test("SchemaDirectiveProcessor - create with valid FileSystemPort", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const result = SchemaDirectiveProcessor.create(mockFileSystem as any);
+  const result = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  );
 
   assertEquals(result.isOk(), true);
   assertExists(result.unwrap());
 });
 
 Deno.test("SchemaDirectiveProcessor - create fails with null FileSystemPort", () => {
-  const result = SchemaDirectiveProcessor.create(null as any);
+  const result = SchemaDirectiveProcessor.create(
+    null as unknown as FileSystemPort,
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -83,7 +89,9 @@ Deno.test("SchemaDirectiveProcessor - create fails with null FileSystemPort", ()
 
 Deno.test("SchemaDirectiveProcessor - loadSchemaData with valid JSON schema", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const schemaPath = "/test/schema.json";
@@ -102,12 +110,17 @@ Deno.test("SchemaDirectiveProcessor - loadSchemaData with valid JSON schema", as
   assertEquals(result.isOk(), true);
   const schema = result.unwrap();
   assertEquals(schema.type, "object");
-  assertEquals((schema.properties as any).title.type, "string");
+  assertEquals(
+    (schema.properties as Record<string, Record<string, unknown>>).title.type,
+    "string",
+  );
 });
 
 Deno.test("SchemaDirectiveProcessor - loadSchemaData with file read error", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   mockFileSystem.setShouldError(true, "PERMISSION_DENIED");
@@ -122,7 +135,9 @@ Deno.test("SchemaDirectiveProcessor - loadSchemaData with file read error", asyn
 
 Deno.test("SchemaDirectiveProcessor - loadSchemaData with invalid JSON", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const schemaPath = "/test/invalid.json";
@@ -138,7 +153,9 @@ Deno.test("SchemaDirectiveProcessor - loadSchemaData with invalid JSON", async (
 
 Deno.test("SchemaDirectiveProcessor - loadSchemaData with invalid path", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const result = await processor.loadSchemaData("");
@@ -151,7 +168,9 @@ Deno.test("SchemaDirectiveProcessor - loadSchemaData with invalid path", async (
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with x-derived-from", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -183,7 +202,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with x-derived-from"
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with x-derived-from without unique", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -212,7 +233,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with x-derived-from 
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with schema defaults", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -243,7 +266,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with schema defaults
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with existing values", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -274,7 +299,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with existing values
 
 Deno.test("SchemaDirectiveProcessor - should NOT overwrite falsy values with defaults", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const schema = {
@@ -320,7 +347,9 @@ Deno.test("SchemaDirectiveProcessor - should NOT overwrite falsy values with def
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with nested properties", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -348,8 +377,12 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with nested properti
 
   assertEquals(result.isOk(), true);
   const processed = result.unwrap();
-  assertEquals(Array.isArray((processed.metadata as any)?.categories), true);
-  const categories = ((processed.metadata as any)?.categories) as string[];
+  assertEquals(
+    Array.isArray((processed.metadata as Record<string, unknown>)?.categories),
+    true,
+  );
+  const categories =
+    ((processed.metadata as Record<string, unknown>)?.categories) as string[];
   assertEquals(categories.includes("tools"), true);
   assertEquals(categories.includes("docs"), true);
   assertEquals(categories.length, 2);
@@ -357,10 +390,15 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with nested properti
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with invalid data type", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
-  const result = processor.applySchemaDirectives("invalid data" as any, {});
+  const result = processor.applySchemaDirectives(
+    "invalid data" as unknown as Record<string, unknown>,
+    {},
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -370,10 +408,15 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with invalid data ty
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with invalid schema type", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
-  const result = processor.applySchemaDirectives({}, "invalid schema" as any);
+  const result = processor.applySchemaDirectives(
+    {},
+    "invalid schema" as unknown as SchemaData,
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -383,7 +426,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with invalid schema 
 
 Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with empty schema", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = { test: "value" };
@@ -398,7 +443,9 @@ Deno.test("SchemaDirectiveProcessor - applySchemaDirectives with empty schema", 
 
 Deno.test("SchemaDirectiveProcessor - no items fallback (Issue #1230)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -431,31 +478,47 @@ Deno.test("SchemaDirectiveProcessor - comprehensive error handling", async () =>
   const mockFileSystem = new MockFileSystemPort();
 
   // Test processor creation with undefined
-  const undefinedResult = SchemaDirectiveProcessor.create(undefined as any);
+  const undefinedResult = SchemaDirectiveProcessor.create(
+    undefined as unknown as FileSystemPort,
+  );
   assertEquals(undefinedResult.isError(), true);
 
   // Test with valid processor
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // Test loadSchemaData with various invalid inputs
-  const nullPathResult = await processor.loadSchemaData(null as any);
+  const nullPathResult = await processor.loadSchemaData(
+    null as unknown as string,
+  );
   assertEquals(nullPathResult.isError(), true);
 
-  const undefinedPathResult = await processor.loadSchemaData(undefined as any);
+  const undefinedPathResult = await processor.loadSchemaData(
+    undefined as unknown as string,
+  );
   assertEquals(undefinedPathResult.isError(), true);
 
   // Test applySchemaDirectives with null/undefined inputs
-  const nullDataResult = processor.applySchemaDirectives(null as any, {});
+  const nullDataResult = processor.applySchemaDirectives(
+    null as unknown as Record<string, unknown>,
+    {},
+  );
   assertEquals(nullDataResult.isError(), true);
 
-  const nullSchemaResult = processor.applySchemaDirectives({}, null as any);
+  const nullSchemaResult = processor.applySchemaDirectives(
+    {},
+    null as unknown as Record<string, unknown>,
+  );
   assertEquals(nullSchemaResult.isError(), true);
 });
 
 Deno.test("SchemaDirectiveProcessor - totality principle compliance", async () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // All methods should return Result types, never throw exceptions
@@ -466,8 +529,13 @@ Deno.test("SchemaDirectiveProcessor - totality principle compliance", async () =
     () => processor.applySchemaDirectives({}, {}),
     () =>
       processor.applySchemaDirectives({ test: "value" }, { properties: {} }),
-    () => processor.applySchemaDirectives("invalid" as any, {}),
-    () => processor.applySchemaDirectives({}, "invalid" as any),
+    () =>
+      processor.applySchemaDirectives(
+        "invalid" as unknown as Record<string, unknown>,
+        {},
+      ),
+    () =>
+      processor.applySchemaDirectives({}, "invalid" as unknown as SchemaData),
   ];
 
   for (const test of tests) {
@@ -485,7 +553,9 @@ Deno.test("SchemaDirectiveProcessor - totality principle compliance", async () =
 
 Deno.test("SchemaDirectiveProcessor - complex directive processing", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -554,7 +624,9 @@ Deno.test("SchemaDirectiveProcessor - complex directive processing", () => {
 
 Deno.test("SchemaDirectiveProcessor - flatten nested arrays in x-derived-from (Issue #1217)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // Simulate articles with topics array (Issue #1217 scenario)
@@ -610,7 +682,9 @@ Deno.test("SchemaDirectiveProcessor - flatten nested arrays in x-derived-from (I
 
 Deno.test("SchemaDirectiveProcessor - x-flatten-arrays directive (Issue #1233)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -643,7 +717,9 @@ Deno.test("SchemaDirectiveProcessor - x-flatten-arrays directive (Issue #1233)",
 
 Deno.test("SchemaDirectiveProcessor - x-flatten-arrays with empty value", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -670,7 +746,9 @@ Deno.test("SchemaDirectiveProcessor - x-flatten-arrays with empty value", () => 
 
 Deno.test("SchemaDirectiveProcessor - combined directives (Issue #1233)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   // Test with combined x-derived-from, x-flatten-arrays, and x-jmespath-filter
@@ -710,7 +788,9 @@ Deno.test("SchemaDirectiveProcessor - combined directives (Issue #1233)", () => 
 // Issue 3 tests: x-derived-from preserves order and type
 Deno.test("SchemaDirectiveProcessor - x-derived-from preserves extraction order (Issue #3)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -743,7 +823,9 @@ Deno.test("SchemaDirectiveProcessor - x-derived-from preserves extraction order 
 
 Deno.test("SchemaDirectiveProcessor - x-derived-from preserves number types (Issue #3)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -777,7 +859,9 @@ Deno.test("SchemaDirectiveProcessor - x-derived-from preserves number types (Iss
 
 Deno.test("SchemaDirectiveProcessor - x-derived-from preserves boolean types (Issue #3)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -811,7 +895,9 @@ Deno.test("SchemaDirectiveProcessor - x-derived-from preserves boolean types (Is
 
 Deno.test("SchemaDirectiveProcessor - x-derived-from preserves object types (Issue #3)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -845,7 +931,9 @@ Deno.test("SchemaDirectiveProcessor - x-derived-from preserves object types (Iss
 
 Deno.test("SchemaDirectiveProcessor - x-derived-unique with mixed types (Issue #3)", () => {
   const mockFileSystem = new MockFileSystemPort();
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {

@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import {
   OutputRenderingService,
+  RenderingConfig,
   RenderingContext,
 } from "../../../../../src/domain/template/services/output-rendering-service.ts";
 import { Template } from "../../../../../src/domain/template/entities/template.ts";
@@ -315,7 +316,7 @@ Deno.test("OutputRenderingService - handle invalid context", () => {
 
   // Missing template
   const invalidContext1 = {
-    template: null as any,
+    template: null as unknown as Template,
     data: {},
     config: service.createDefaultConfig("json"),
   };
@@ -328,7 +329,7 @@ Deno.test("OutputRenderingService - handle invalid context", () => {
   const template = createTestTemplate({ test: "value" });
   const invalidContext2 = {
     template,
-    data: null as any,
+    data: null as unknown as Record<string, unknown>,
     config: service.createDefaultConfig("json"),
   };
 
@@ -340,7 +341,7 @@ Deno.test("OutputRenderingService - handle invalid context", () => {
   const invalidContext3 = {
     template,
     data: {},
-    config: null as any,
+    config: null as unknown as RenderingConfig,
   };
 
   const result3 = service.render(invalidContext3);

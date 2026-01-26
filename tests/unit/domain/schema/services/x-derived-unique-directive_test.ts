@@ -81,7 +81,7 @@ Deno.test("x-derived-unique - validate rejects number value", () => {
       tags: {
         type: "array",
         items: { type: "string" },
-        "x-derived-unique": 1 as any, // Invalid number
+        "x-derived-unique": 1 as unknown as boolean, // Invalid number
       },
     },
   };
@@ -102,7 +102,7 @@ Deno.test("x-derived-unique - validate rejects null value", () => {
       tags: {
         type: "array",
         items: { type: "string" },
-        "x-derived-unique": null as any, // Invalid null
+        "x-derived-unique": null as unknown, // Invalid null
       },
     },
   };
@@ -131,7 +131,7 @@ Deno.test("x-derived-unique - directive processed and extracted", () => {
 
   // Check that directive is removed from processed schema after processing
   const categoriesProperty = processingResult.processedSchema.properties
-    ?.categories as any;
+    ?.categories as Record<string, unknown>;
   assertEquals(categoriesProperty["x-derived-unique"], undefined);
 });
 

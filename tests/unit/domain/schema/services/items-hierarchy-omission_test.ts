@@ -6,6 +6,7 @@
 
 import { assertEquals } from "@std/assert";
 import { SchemaDirectiveProcessor } from "../../../../../src/domain/schema/services/schema-directive-processor.ts";
+import { FileSystemPort } from "../../../../../src/infrastructure/ports/file-system-port.ts";
 
 // Mock FileSystemPort for testing
 class MockFileSystemPort {
@@ -25,7 +26,9 @@ class MockFileSystemPort {
 const mockFileSystem = new MockFileSystemPort();
 
 Deno.test("items hierarchy omission - x-derived-from uses commands[] notation", () => {
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -55,7 +58,9 @@ Deno.test("items hierarchy omission - x-derived-from uses commands[] notation", 
 });
 
 Deno.test("items hierarchy omission - nested array notation works", () => {
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -85,7 +90,9 @@ Deno.test("items hierarchy omission - nested array notation works", () => {
 });
 
 Deno.test("items hierarchy omission - verifies .items[] notation is NOT supported", () => {
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {
@@ -113,7 +120,9 @@ Deno.test("items hierarchy omission - verifies .items[] notation is NOT supporte
 });
 
 Deno.test("items hierarchy omission - does NOT use .items fallback", () => {
-  const processor = SchemaDirectiveProcessor.create(mockFileSystem as any)
+  const processor = SchemaDirectiveProcessor.create(
+    mockFileSystem as unknown as FileSystemPort,
+  )
     .unwrap();
 
   const data = {

@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { AggregationService } from "../../../../../src/domain/aggregation/services/aggregation-service.ts";
 import {
+  AggregationStrategy,
   ArrayAggregationStrategy,
   SingleSourceStrategy,
 } from "../../../../../src/domain/aggregation/services/aggregation-strategy.ts";
@@ -52,7 +53,7 @@ Deno.test("AggregationService - createWithStrategies rejects invalid strategy", 
   };
 
   const result = AggregationService.createWithStrategies(
-    invalidStrategies as any,
+    invalidStrategies as unknown as Record<string, AggregationStrategy>,
   );
 
   assertEquals(result.isError(), true);
@@ -85,7 +86,7 @@ Deno.test("AggregationService - aggregate with array strategy", () => {
   const aggregationResult = result.unwrap();
   assertEquals(aggregationResult.sourceCount, 2);
   assertEquals(Array.isArray(aggregationResult.data.documents), true);
-  assertEquals((aggregationResult.data.documents as any[]).length, 2);
+  assertEquals((aggregationResult.data.documents as unknown[]).length, 2);
 });
 
 Deno.test("AggregationService - aggregate with merge strategy", () => {
@@ -134,7 +135,10 @@ Deno.test("AggregationService - aggregate with incompatible strategy", () => {
 Deno.test("AggregationService - aggregate with invalid sources", () => {
   const service = AggregationService.create().unwrap();
 
-  const result = service.aggregate("not an array" as any, "single");
+  const result = service.aggregate(
+    "not an array" as unknown as FrontmatterData[],
+    "single",
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();
@@ -202,7 +206,10 @@ Deno.test("AggregationService - registerStrategy rejects invalid name", () => {
 Deno.test("AggregationService - registerStrategy rejects invalid strategy", () => {
   const service = AggregationService.create().unwrap();
 
-  const result = service.registerStrategy("test", { invalid: true } as any);
+  const result = service.registerStrategy(
+    "test",
+    { invalid: true } as unknown as AggregationStrategy,
+  );
 
   assertEquals(result.isError(), true);
   const error = result.unwrapError();

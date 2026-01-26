@@ -118,7 +118,7 @@ Deno.test("SchemaId - different names create different ids", () => {
 });
 
 Deno.test("SchemaId - validation rejects null input", () => {
-  const result = SchemaId.create(null as any);
+  const result = SchemaId.create(null as unknown as string);
 
   assertEquals(result.isError(), true);
   assertEquals(result.unwrapError().code, "INVALID_SCHEMA_ID");

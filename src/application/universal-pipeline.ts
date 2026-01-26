@@ -1,6 +1,6 @@
 import { Result } from "../domain/shared/types/result.ts";
 import { ProcessingError } from "../domain/shared/types/errors.ts";
-import { Schema } from "../domain/schema/index.ts";
+import { Schema, SchemaData } from "../domain/schema/index.ts";
 import { Template } from "../domain/template/index.ts";
 import { MarkdownDocument } from "../domain/frontmatter/entities/markdown-document.ts";
 import { FileSystemPort } from "../infrastructure/ports/file-system-port.ts";
@@ -108,7 +108,7 @@ export class SchemaLoadingStage implements PipelineStage<string, Schema> {
     }
 
     // Parse JSON and resolve $ref references
-    let schemaData: any;
+    let schemaData: SchemaData;
     try {
       const schemaContent = contentResult.unwrap();
       const parsedSchema = JSON.parse(schemaContent);
@@ -321,7 +321,7 @@ export class InputProcessingStage
  * Universal Pipeline that coordinates all processing stages
  */
 export class UniversalPipeline {
-  private readonly stages: PipelineStage<any, any>[] = [];
+  private readonly stages: PipelineStage<unknown, unknown>[] = [];
 
   constructor(
     private readonly context: PipelineContext,

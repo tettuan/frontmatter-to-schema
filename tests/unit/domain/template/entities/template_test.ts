@@ -62,7 +62,7 @@ Deno.test("Template - create with valid data", () => {
 Deno.test("Template - create with invalid data", () => {
   const path = TemplatePath.create("test_template.json").unwrap();
   const invalidData: TemplateData = {
-    content: null as any,
+    content: null as unknown as Record<string, unknown>,
     format: "json",
   };
 
@@ -80,7 +80,7 @@ Deno.test("Template - getContent returns copy of template content", () => {
   const content = template.getContent();
 
   assertEquals(content.title, "Test Template");
-  assertEquals((content.metadata as any).version, "1.0");
+  assertEquals((content.metadata as Record<string, unknown>).version, "1.0");
 
   // Verify it's a copy, not the original
   content.title = "Modified";
@@ -238,8 +238,8 @@ Deno.test("Template - resolveVariables handles nested arrays", () => {
 
   const items = resolved.getNestedProperty("items").unwrap() as unknown[];
   assertEquals(items[0], "TestItem");
-  assertEquals((items[1] as any).type, "string");
-  assertEquals((items[1] as any).value, "test_value");
+  assertEquals((items[1] as Record<string, unknown>).type, "string");
+  assertEquals((items[1] as Record<string, unknown>).value, "test_value");
   assertEquals(items[2], "static_item");
 });
 
@@ -252,7 +252,8 @@ Deno.test("Template - resolveVariables with error handling", () => {
   const template = Template.create(path, data).unwrap();
 
   // Create a scenario that would cause resolution error (circular reference)
-  const circularVariables: any = {};
+  // deno-lint-ignore no-explicit-any
+  const circularVariables: Record<string, unknown> = {} as any;
   circularVariables.self = circularVariables;
 
   const result = template.resolveVariables(circularVariables);
@@ -347,8 +348,11 @@ Deno.test("Template - complex variable resolution scenario", () => {
   );
 
   const body = resolved.getNestedProperty("body").unwrap() as unknown[];
-  assertEquals((body[0] as any).section, "Introduction");
-  assertEquals((body[0] as any).content, "Welcome to the document");
+  assertEquals((body[0] as Record<string, unknown>).section, "Introduction");
+  assertEquals(
+    (body[0] as Record<string, unknown>).content,
+    "Welcome to the document",
+  );
   assertEquals(body[1], "Static content");
   assertEquals(body[2], "End of document");
 });

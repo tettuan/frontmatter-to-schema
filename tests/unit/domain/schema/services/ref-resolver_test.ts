@@ -172,10 +172,23 @@ Deno.test("RefResolver - resolve simple reference", async () => {
   const resolved = result.unwrap();
   assertEquals(resolved.type, "object");
 
-  const userProperty = (resolved.properties as any).user;
+  const userProperty = (resolved.properties as Record<string, unknown>)
+    .user as Record<string, unknown>;
   assertEquals(userProperty.type, "object");
-  assertEquals(userProperty.properties.name.type, "string");
-  assertEquals(userProperty.properties.email.type, "string");
+  assertEquals(
+    ((userProperty.properties as Record<string, unknown>).name as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
+  assertEquals(
+    ((userProperty.properties as Record<string, unknown>).email as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
 });
 
 Deno.test("RefResolver - resolve reference with fragment", async () => {
@@ -190,10 +203,23 @@ Deno.test("RefResolver - resolve reference with fragment", async () => {
   assertEquals(result.isOk(), true);
   const resolved = result.unwrap();
 
-  const addressProperty = (resolved.properties as any).address;
+  const addressProperty = (resolved.properties as Record<string, unknown>)
+    .address as Record<string, unknown>;
   assertEquals(addressProperty.type, "object");
-  assertEquals(addressProperty.properties.street.type, "string");
-  assertEquals(addressProperty.properties.city.type, "string");
+  assertEquals(
+    ((addressProperty.properties as Record<string, unknown>).street as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
+  assertEquals(
+    ((addressProperty.properties as Record<string, unknown>).city as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
 });
 
 Deno.test("RefResolver - handle missing referenced schema", async () => {
@@ -234,10 +260,24 @@ Deno.test("RefResolver - handle nested references", async () => {
   assertEquals(result.isOk(), true);
   const resolved = result.unwrap();
 
-  const dataProperty = (resolved.properties as any).data;
-  assertEquals(dataProperty.properties.user.properties.name.type, "string");
+  const dataProperty = (resolved.properties as Record<string, unknown>)
+    .data as Record<string, unknown>;
+  const userProp = (dataProperty.properties as Record<string, unknown>)
+    .user as Record<string, unknown>;
+  const settingsProp = (dataProperty.properties as Record<string, unknown>)
+    .settings as Record<string, unknown>;
   assertEquals(
-    dataProperty.properties.settings.properties.theme.type,
+    ((userProp.properties as Record<string, unknown>).name as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
+  assertEquals(
+    ((settingsProp.properties as Record<string, unknown>).theme as Record<
+      string,
+      unknown
+    >).type,
     "string",
   );
 });
@@ -259,7 +299,7 @@ Deno.test("RefResolver - handle array references", async () => {
   assertEquals(result.isOk(), true);
   const resolved = result.unwrap();
   assertEquals(resolved.type, "array");
-  assertEquals((resolved.items as any).type, "object");
+  assertEquals((resolved.items as Record<string, unknown>).type, "object");
 });
 
 Deno.test("RefResolver - parseReference with simple path", () => {
@@ -480,7 +520,19 @@ Deno.test("RefResolver - preserve non-reference properties", async () => {
     resolved.description,
     "A schema with both refs and regular properties",
   );
-  assertEquals((resolved.properties as any).id.type, "string");
-  assertEquals((resolved.properties as any).count.type, "number");
+  assertEquals(
+    ((resolved.properties as Record<string, unknown>).id as Record<
+      string,
+      unknown
+    >).type,
+    "string",
+  );
+  assertEquals(
+    ((resolved.properties as Record<string, unknown>).count as Record<
+      string,
+      unknown
+    >).type,
+    "number",
+  );
   assertEquals(resolved.required as string[], ["id", "user"]);
 });

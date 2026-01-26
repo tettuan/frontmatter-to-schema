@@ -210,6 +210,7 @@ describe("CLI", () => {
       const cli = result.data;
 
       // Access private method through reflection for testing
+      // deno-lint-ignore no-explicit-any
       const parseMethod = (cli as any).parseProcessArgs.bind(cli);
 
       const response1 = parseMethod([]);
@@ -237,6 +238,7 @@ describe("CLI", () => {
       }
       const cli = result.data;
 
+      // deno-lint-ignore no-explicit-any
       const parseMethod = (cli as any).parseProcessArgs.bind(cli);
 
       const response = parseMethod([
@@ -265,6 +267,7 @@ describe("CLI", () => {
       }
       const cli = result.data;
 
+      // deno-lint-ignore no-explicit-any
       const parseMethod = (cli as any).parseProcessArgs.bind(cli);
 
       const response = parseMethod([

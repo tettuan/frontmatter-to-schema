@@ -109,7 +109,9 @@ Deno.test("DirectiveOrderingStrategy - createCustom rejects unknown directives",
     "x-unknown-directive", // Unknown directive
   ];
 
-  const result = DirectiveOrderingStrategy.createCustom(invalidOrder as any);
+  const result = DirectiveOrderingStrategy.createCustom(
+    invalidOrder as unknown as DirectiveType[],
+  );
 
   assertEquals(result.isError(), true);
   assertEquals(result.unwrapError().code, "UNKNOWN_DIRECTIVES");

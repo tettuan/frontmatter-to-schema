@@ -308,7 +308,7 @@ Deno.test("ItemsDetector - handle complex array structures", () => {
 
 Deno.test("ItemsDetector - handle invalid template content", () => {
   const detector = ItemsDetector.create();
-  const invalidContent = "not an object" as any;
+  const invalidContent = "not an object" as unknown as Record<string, unknown>;
 
   const result = detector.detectItems(invalidContent);
 
