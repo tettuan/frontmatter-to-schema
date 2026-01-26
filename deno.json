@@ -1,6 +1,6 @@
 {
   "name": "@aidevtool/frontmatter-to-schema",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "description": "Convert frontmatter to JSON schema",
   "license": "MIT",
   "exports": "./mod.ts",
